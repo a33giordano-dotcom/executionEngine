@@ -5,16 +5,22 @@ import java.awt.*;
 public class Main {
     public static void main(String[] args) {
 
-        Task task1 = new ValidateClaimTask("1");
-        Task task2 = new RetrievePolicyTask("2");
+        Workflow workflow = new Workflow("1", "Test Workflow");
 
-        task1.run();
-        task1.start();
-        task1.start();
-        task2.run();
+        Task taskA = new PrintTask("A", "Task A");
+        Task taskB = new PrintTask("B", "Task B");
+        Task taskC = new PrintTask("C", "Task C");
+        Task taskD = new PrintTask("D", "Task D");
 
-        System.out.println(task1.getStatus());
-        System.out.println(task2.getStatus());
+        taskB.addDependency(taskA);
+        taskC.addDependency(taskD);
+        taskD.addDependency(taskC);
 
+        workflow.addTask(taskA);
+        workflow.addTask(taskB);
+        workflow.addTask(taskC);
+        workflow.addTask(taskD);
+
+        workflow.runTopologicalSort();
     }
 }

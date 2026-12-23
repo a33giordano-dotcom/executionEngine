@@ -1,6 +1,4 @@
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Workflow {
     private String id;
@@ -48,4 +46,47 @@ public class Workflow {
         }
         return indegreeMap;
     }
+
+    public Queue<Task> buildInitialQueue(Map<Task, Integer> indegreeMap) {
+        Queue<Task> queue = new ArrayDeque<>();
+
+        for (Task task : indegreeMap.keySet()) {
+            if (indegreeMap.get(task) == 0) {
+                queue.add(task);
+            }
+        }
+
+        return queue;
+    }
+
+   public void runTopologicalSort(){
+        Map<Task, Integer> indegreeMap = buildIndegreeMap();
+        Queue<Task> queue = buildInitialQueue(indegreeMap);
+        int processedTasks = 0;
+
+        while(!queue.isEmpty()){
+            Task currentTask = queue.poll();
+            System.out.println("Executing task: " + currentTask.getName());
+            currentTask.run();
+
+            if (currentTask.getStatus() == Status.FAILED){
+                System.out.println("Task failed with error: " + currentTask.getErrorMessage());
+                break;
+            }
+            processedTasks++;
+
+
+            for (Task task : this.tasks){
+                if (task.getDependencies().contains(currentTask)){
+                    indegreeMap.put(task, indegreeMap.get(task) - 1);
+                    if (indegreeMap.get(task) == 0){
+                        queue.add(task);
+                    }
+                }
+            }
+        }
+        if (processedTasks < this.tasks.size()){
+            System.out.println("Cycle detected or some tasks could not be executed due to failed dependencies.");
+        }
+   }
 }
