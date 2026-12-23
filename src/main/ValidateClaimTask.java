@@ -1,4 +1,6 @@
-public class ValidateClaimTask extends Task{
+package main;
+
+public class ValidateClaimTask extends Task {
 
     public ValidateClaimTask(String id){
 

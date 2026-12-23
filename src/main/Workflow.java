@@ -1,14 +1,18 @@
+package main;
+
 import java.util.*;
 
 public class Workflow {
     private String id;
     private String name;
     private ArrayList<Task> tasks;
+    private WorkflowStatus status;
 
     public Workflow(String id, String name){
         this.id = id;
         this.name = name;
         this.tasks = new ArrayList<>();
+        this.status = WorkflowStatus.PENDING;
     }
 
     public void addTask(Task task){
@@ -16,6 +20,10 @@ public class Workflow {
             throw new IllegalArgumentException("Task cannot be null");
         }
         this.tasks.add(task);
+    }
+
+    public WorkflowStatus getWorkflowStatus(){
+        return this.status;
     }
 
     public void runAll(){
@@ -60,19 +68,23 @@ public class Workflow {
     }
 
    public void runTopologicalSort(){
+        boolean isFailed = false;
         Map<Task, Integer> indegreeMap = buildIndegreeMap();
         Queue<Task> queue = buildInitialQueue(indegreeMap);
         int processedTasks = 0;
+        this.status = WorkflowStatus.RUNNING;
 
         while(!queue.isEmpty()){
             Task currentTask = queue.poll();
+            if (currentTask.getStatus() == Status.FAILED) {
+                this.status = WorkflowStatus.FAILED;
+                isFailed = true;
+                System.out.println("Current Task " + currentTask.getName() + " has already failed. Stopping execution.");
+                break;
+            }
             System.out.println("Executing task: " + currentTask.getName());
             currentTask.run();
 
-            if (currentTask.getStatus() == Status.FAILED){
-                System.out.println("Task failed with error: " + currentTask.getErrorMessage());
-                break;
-            }
             processedTasks++;
 
 
@@ -85,8 +97,13 @@ public class Workflow {
                 }
             }
         }
-        if (processedTasks < this.tasks.size()){
-            System.out.println("Cycle detected or some tasks could not be executed due to failed dependencies.");
-        }
+        if (!isFailed && processedTasks < this.tasks.size()){
+           System.out.println("Circular dependency detected.");
+           this.status = WorkflowStatus.FAILED;
+       } else if (!isFailed){
+           this.status = WorkflowStatus.COMPLETED;
+       }
+
+        System.out.println("Workflow " + this.name + " Has Status Of " + this.status.toString());
    }
 }

@@ -1,4 +1,6 @@
-public class RetrievePolicyTask extends Task{
+package main;
+
+public class RetrievePolicyTask extends Task {
 
     public RetrievePolicyTask(String id){
         super(id, "Retrieve Policy Task");

@@ -1,4 +1,4 @@
-import java.awt.*;
+package main;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -10,16 +10,15 @@ public class Main {
         Task taskA = new PrintTask("A", "Task A");
         Task taskB = new PrintTask("B", "Task B");
         Task taskC = new PrintTask("C", "Task C");
-        Task taskD = new PrintTask("D", "Task D");
+
 
         taskB.addDependency(taskA);
-        taskC.addDependency(taskD);
-        taskD.addDependency(taskC);
+        taskC.addDependency(taskB);
 
         workflow.addTask(taskA);
         workflow.addTask(taskB);
         workflow.addTask(taskC);
-        workflow.addTask(taskD);
+
 
         workflow.runTopologicalSort();
     }
